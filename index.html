@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محلل درجات الطلاب المتعثرين</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #f4f6fb;
+      color: #1e293b;
+      min-height: 100vh;
+    }
+    .page-header {
+      background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+      color: #fff;
+      padding: 2rem 0;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 18px rgba(29, 78, 216, 0.2);
+    }
+    .card {
+      border: none;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .card-header {
+      background-color: #fff;
+      border-bottom: 1px solid #e2e8f0;
+      font-weight: 700;
+      font-size: 1.1rem;
+      padding: 1rem 1.25rem;
+      border-top-left-radius: 14px !important;
+      border-top-right-radius: 14px !important;
+    }
+    .table thead th {
+      background-color: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+    }
+    .badge-struggling {
+      background-color: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+    .badge-passed {
+      background-color: #dcfce7;
+      color: #166534;
+      border: 1px solid #22c55e;
+    }
+    .badge-failed {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #ef4444;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. عنوان الصفحة -->
+  <header class="page-header text-center">
+    <div class="container">
+      <h1 class="fw-bold mb-2">محلل درجات الطلاب المتعثرين</h1>
+      <p class="mb-0 opacity-90">نظام متابعة الطلاب المتعثرين (من 40 إلى 49) وحساب درجات الرأفة بحد أقصى 50</p>
+    </div>
+  </header>
+
+  <main class="container pb-5">
+    <div class="row g-4">
+
+      <!-- 2 و 3. Form لإدخال البيانات وزر الإضافة -->
+      <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header text-primary">
+            إدخال بيانات الطالب
+          </div>
+          <div class="card-body">
+            <form id="studentForm" novalidate>
+              <div class="mb-3">
+                <label for="studentId" class="form-label fw-semibold">رقم الطالب (ID)</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="studentId"
+                  placeholder="مثال: STU-101"
+                  required
+                />
+                <div class="invalid-feedback">يرجى إدخال رقم الطالب.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="studentAvg" class="form-label fw-semibold">متوسط الدرجات (Average)</label>
+                <input
+                  type="number"
+                  class="form-control"
+                  id="studentAvg"
+                  min="0"
+                  max="50"
+                  step="0.5"
+                  placeholder="من 0 إلى 50"
+                  required
+                />
+                <div class="form-text">الدرجة النهائية العظمى للمتوسط هي 50.</div>
+                <div class="invalid-feedback">يرجى إدخال متوسط صحيح بين 0 و 50.</div>
+              </div>
+
+              <!-- 3. زر إضافة -->
+              <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary fw-bold py-2">
+                  إضافة
+                </button>
+              </div>
+            </form>
+
+            <hr class="my-3" />
+
+            <div class="d-flex gap-2">
+              <button type="button" id="loadSampleBtn" class="btn btn-outline-secondary btn-sm flex-fill">
+                إدراج بيانات تجريبية
+              </button>
+              <button type="button" id="clearAllBtn" class="btn btn-outline-danger btn-sm flex-fill">
+                مسح الكل
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. جدول عرض بيانات الطلاب -->
+      <div class="col-lg-8">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <span>قائمة جميع الطلاب</span>
+            <span class="badge bg-primary rounded-pill" id="totalCountBadge">0 طالب</span>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th class="ps-4">رقم الطالب (ID)</th>
+                    <th>متوسط الدرجات (Average)</th>
+                    <th>الحالة</th>
+                    <th class="text-center">إجراء</th>
+                  </tr>
+                </thead>
+                <tbody id="allStudentsBody">
+                  <tr>
+                    <td colspan="4" class="text-center text-muted py-4">
+                      لا توجد بيانات طلاب مضافة حتى الآن.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 و 6. عرض النتائج للطلاب المتعثرين (40 - 49) وتوضيح التعديل (+5 درجات رأفة بحد أقصى 50) -->
+      <div class="col-12">
+        <div class="card border-warning border-2">
+          <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="text-warning-emphasis">
+              الطلاب المتعثرون (المتوسط من 40 إلى 49) بعد إضافة 5 درجات رأفة (بحد أقصى 50)
+            </span>
+            <span class="badge badge-struggling rounded-pill px-3 py-2" id="strugglingCountBadge">
+              0 متعثر
+            </span>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-bordered table-striped align-middle mb-0">
+                <thead>
+                  <tr>
+                    <th class="ps-4">رقم الطالب (ID)</th>
+                    <th>المتوسط الأصلي</th>
+                    <th>درجات الرأفة المضافة</th>
+                    <th>المتوسط الجديد بعد التعديل (الحد الأقصى 50)</th>
+                    <th>ملاحظة التعديل</th>
+                  </tr>
+                </thead>
+                <tbody id="strugglingStudentsBody">
+                  <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                      لا يوجد طلاب متعثرون تتراوح متوسطاتهم من 40 إلى 49 حالياً.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const studentForm = document.getElementById('studentForm');
+    const studentIdInput = document.getElementById('studentId');
+    const studentAvgInput = document.getElementById('studentAvg');
+    const allStudentsBody = document.getElementById('allStudentsBody');
+    const strugglingStudentsBody = document.getElementById('strugglingStudentsBody');
+    const totalCountBadge = document.getElementById('totalCountBadge');
+    const strugglingCountBadge = document.getElementById('strugglingCountBadge');
+    const loadSampleBtn = document.getElementById('loadSampleBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+
+    let students = [];
+
+    function getStatusBadge(avg) {
+      if (avg >= 40 && avg <= 49) {
+        return `<span class="badge badge-struggling px-3 py-2">متعثر (40 - 49)</span>`;
+      }
+      if (avg > 49) {
+        return `<span class="badge badge-passed px-3 py-2">مرتفع / ناجح</span>`;
+      }
+      return `<span class="badge badge-failed px-3 py-2">أقل من 40</span>`;
+    }
+
+    function renderTables() {
+      totalCountBadge.textContent = `${students.length} ${students.length === 1 ? 'طالب' : 'طلاب'}`;
+
+      if (students.length === 0) {
+        allStudentsBody.innerHTML = `
+          <tr>
+            <td colspan="4" class="text-center text-muted py-4">
+              لا توجد بيانات طلاب مضافة حتى الآن.
+            </td>
+          </tr>`;
+      } else {
+        allStudentsBody.innerHTML = students
+          .map(
+            (student, index) => `
+            <tr>
+              <td class="ps-4 fw-bold">${escapeHtml(student.id)}</td>
+              <td>${student.avg}</td>
+              <td>${getStatusBadge(student.avg)}</td>
+              <td class="text-center">
+                <button
+                  type="button"
+                  class="btn btn-sm btn-outline-danger"
+                  onclick="deleteStudent(${index})"
+                >
+                  حذف
+                </button>
+              </td>
+            </tr>`
+          )
+          .join('');
+      }
+
+      // تصفية الطلاب المتعثرين الذين تتراوح متوسطاتهم من 40 إلى 49
+      const struggling = students.filter((s) => s.avg >= 40 && s.avg <= 49);
+      strugglingCountBadge.textContent = `${struggling.length} متعثر`;
+
+      if (struggling.length === 0) {
+        strugglingStudentsBody.innerHTML = `
+          <tr>
+            <td colspan="5" class="text-center text-muted py-4">
+              لا يوجد طلاب متعثرون تتراوح متوسطاتهم من 40 إلى 49 حالياً.
+            </td>
+          </tr>`;
+      } else {
+        strugglingStudentsBody.innerHTML = struggling
+          .map((student) => {
+            const rawAdjusted = student.avg + 5;
+            const newAvg = Math.min(rawAdjusted, 50);
+            const actualAdded = +(newAvg - student.avg).toFixed(2);
+            const cappedNote =
+              rawAdjusted > 50
+                ? `تمت إضافة ${actualAdded} درجات فقط (تم تثبيت الحد الأقصى عند 50)`
+                : `تمت إضافة 5 درجات رأفة كاملة`;
+
+            return `
+              <tr>
+                <td class="ps-4 fw-bold">${escapeHtml(student.id)}</td>
+                <td>${student.avg}</td>
+                <td>+${actualAdded}</td>
+                <td class="fw-bold text-success">${newAvg}</td>
+                <td>${cappedNote}</td>
+              </tr>`;
+          })
+          .join('');
+      }
+    }
+
+    function deleteStudent(index) {
+      students.splice(index, 1);
+      renderTables();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    studentForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const id = studentIdInput.value.trim();
+      const avg = parseFloat(studentAvgInput.value);
+
+      if (!id || Number.isNaN(avg) || avg < 0 || avg > 50) {
+        studentForm.classList.add('was-validated');
+        return;
+      }
+
+      const duplicate = students.some((s) => s.id.toLowerCase() === id.toLowerCase());
+      if (duplicate) {
+        alert('رقم الطالب (ID) موجود بالفعل! يرجى إدخال رقم مختلف.');
+        return;
+      }
+
+      students.push({ id, avg });
+      renderTables();
+
+      studentForm.reset();
+      studentForm.classList.remove('was-validated');
+      studentIdInput.focus();
+    });
+
+    loadSampleBtn.addEventListener('click', function () {
+      students = [
+        { id: 'STU-101', avg: 42 },
+        { id: 'STU-102', avg: 47 },
+        { id: 'STU-103', avg: 49 },
+        { id: 'STU-104', avg: 35 },
+        { id: 'STU-105', avg: 50 }
+      ];
+      renderTables();
+    });
+
+    clearAllBtn.addEventListener('click', function () {
+      students = [];
+      renderTables();
+    });
+  </script>
+</body>
+</html>
